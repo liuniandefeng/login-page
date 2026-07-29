@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>壹直购好伙伴 · 登录</title>
+<style>
+  :root {
+    --brand-blue: #1f8efa;
+    --brand-blue-deep: #0b7ef2;
+    --ink-on-glass: #ffffff;
+    --ink-on-glass-dim: rgba(255, 255, 255, 0.82);
+    --ink-on-glass-faint: rgba(255, 255, 255, 0.62);
+    --field-border: #dcdfe6;
+    --field-text: #606266;
+    --field-placeholder: #b3bdc9;
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    background: #0b4ea2;
+  }
+
+  /* ---------- 背景 ---------- */
+  .page-bg {
+    position: fixed;
+    inset: 0;
+    background: url("./assets/背景图.png") center / cover no-repeat;
+  }
+  .page-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(13, 71, 161, 0.08) 0%, rgba(13, 71, 161, 0) 40%, rgba(10, 55, 130, 0.14) 100%);
+  }
+
+  /* ---------- 舞台布局 ---------- */
+  .stage {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    /* 三栏与页面左右边界间距 107.859 */
+    padding: 0 107.859px;
+  }
+
+  /* 三栏容器：高度 619.48，左右两栏分别贴合 stage padding（107.859） */
+  .login-container {
+    width: 100%;
+    height: 619.48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ---------- 左侧：小程序手机图 ---------- */
+  .phoneImg {
+    width: 230px;
+    height: 465px;
+    object-fit: contain;
+    flex: none;
+    filter: drop-shadow(0 18px 34px rgba(4, 33, 84, 0.38));
+    animation: rise 0.9s var(--ease-out-quart) both;
+  }
+
+  /* ---------- 中间：文字区域 ---------- */
+  .messageBox {
+    width: 493.22px;
+    height: 619.48px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink-on-glass);
+    animation: rise 0.9s var(--ease-out-quart) 0.08s both;
+  }
+
+  .messageBox .brand-title {
+    text-align: center;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    text-shadow: 0 2px 14px rgba(6, 45, 110, 0.35);
+  }
+
+  .messageBox .brand-sub {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 15px;
+    letter-spacing: 4px;
+    color: var(--ink-on-glass-dim);
+  }
+
+  .feature-list {
+    flex: 1;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+
+  /* 单条功能文案：宽 493.22，行高 18.39 */
+  .messItem {
+    width: 493.22px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 18.39px;
+    color: var(--ink-on-glass-dim);
+  }
+
+  .messItem::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    transform: translateY(-1px) rotate(45deg);
+    background: #9fd0ff;
+    box-shadow: 0 0 6px rgba(159, 208, 255, 0.8);
+  }
+
+  .messItem strong {
+    flex: none;
+    white-space: nowrap;
+    color: var(--ink-on-glass);
+    font-weight: 600;
+    margin-right: 2px;
+  }
+
+  /* 二维码组：与文字区域间距 18.39，公众号二维码与文字左侧对齐，三个二维码 138×138 */
+  .qr-row {
+    margin-top: 18.39px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .qr-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qr-item img {
+    width: 138px;
+    height: 138px;
+    border-radius: 8px;
+    background: #fff;
+    padding: 4px;
+    box-shadow: 0 8px 22px rgba(4, 33, 84, 0.35);
+    transition: transform 0.35s var(--ease-out-quart);
+  }
+
+  .qr-item:hover img { transform: translateY(-4px); }
+
+  .qr-item span {
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--ink-on-glass-dim);
+  }
+
+  /* ---------- 右侧：登录表单（380 × 465，与小程序窗口 230×465 高度对齐） ---------- */
+  .login-form {
+    width: 380px;
+    height: 465px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 28px 24px;
+    border: 0;
+    border-radius: 10px;
+    /* 裁剪掉白边后的背景图拉伸铺满，虚线边框即卡片唯一边框 */
+    background: url("./assets/登录窗口-crop.png") center / 100% 100% no-repeat, #ffffff;
+    background-origin: border-box;
+    background-clip: border-box;
+    animation: rise 0.9s var(--ease-out-quart) 0.16s both;
+  }
+
+  .login-title {
+    text-align: center;
+    font-size: 21px;
+    font-weight: 600;
+    color: #2690f5;
+    letter-spacing: 2px;
+  }
+
+  /* 选项卡 */
+  .login-tabs {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 64px;
+    margin-top: 22px;
+    border-bottom: 1px solid #e8ecf2;
+  }
+
+  .login-tabs button {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0 4px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    color: #8a94a6;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: color 0.25s var(--ease-out-quart);
+  }
+
+  .login-tabs button.active { color: #1f8efa; font-weight: 600; }
+
+  .tab-ink {
+    position: absolute;
+    bottom: -1px;
+    height: 2px;
+    width: 60px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #38a1ff, #0b7ef2);
+    transition: left 0.35s var(--ease-out-quart);
+  }
+
+  /* 表单字段：字段组与登录按钮在剩余空间内均匀分布 */
+  .fields-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    border: 1px solid var(--field-border);
+    border-radius: 6px;
+    background: #fff;
+    transition: border-color 0.25s var(--ease-out-quart), box-shadow 0.25s var(--ease-out-quart);
+  }
+
+  .field:focus-within {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 3px rgba(31, 142, 250, 0.14);
+  }
+
+  .field .icon {
+    flex: none;
+    width: 44px;
+    display: grid;
+    place-items: center;
+    color: #a7b1c2;
+  }
+
+  .field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--field-text);
+    background: transparent;
+  }
+
+  .field input::placeholder { color: var(--field-placeholder); letter-spacing: 1px; }
+
+  /* 图形验证码 */
+  .captcha-img {
+    flex: none;
+    margin: 0 8px;
+    width: 86px;
+    height: 34px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .captcha-refresh {
+    flex: none;
+    width: 84px;
+    font-size: 12px;
+    color: #8a94a6;
+    white-space: nowrap;
+  }
+
+  .captcha-refresh .refresh-link {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0;
+    font-size: 12px;
+    font-family: inherit;
+    color: #1f8efa;
+    cursor: pointer;
+  }
+
+  .captcha-refresh .refresh-link:hover { text-decoration: underline; }
+
+  /* 动态码 */
+  .sms-link {
+    flex: none;
+    width: 96px;
+    text-align: center;
+    font-size: 13px;
+    color: #1f8efa;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .sms-link.disabled { color: #a7b1c2; cursor: not-allowed; }
+
+  /* 登录按钮 */
+  .submit-btn {
+    height: 46px;
+    border: 0;
+    border-radius: 6px;
+    font-size: 16px;
+    font-family: inherit;
+    letter-spacing: 10px;
+    text-indent: 10px;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(135deg, #2f9dff 0%, #0b7ef2 100%);
+    box-shadow: 0 10px 22px rgba(20, 120, 240, 0.36);
+    transition: transform 0.25s var(--ease-out-quart), box-shadow 0.25s var(--ease-out-quart), filter 0.25s var(--ease-out-quart);
+  }
+
+  .submit-btn:hover { filter: brightness(1.06); box-shadow: 0 12px 26px rgba(20, 120, 240, 0.44); }
+  .submit-btn:active { transform: translateY(1px); }
+
+  /* 扫码面板 */
+  .scan-panel {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .scan-panel.show { display: flex; }
+  .fields-wrap.hide { display: none; }
+
+  .scan-panel img {
+    width: 196px;
+    height: 196px;
+    border: 1px solid #e8ecf2;
+    border-radius: 10px;
+    padding: 8px;
+    background: #fff;
+  }
+
+  .scan-panel p { font-size: 13px; color: #8a94a6; letter-spacing: 1px; }
+  .scan-panel p strong { color: #1f8efa; font-weight: 600; }
+
+  /* ---------- 页脚 ---------- */
+  .page-footer {
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.9;
+    letter-spacing: 0.5px;
+    color: var(--ink-on-glass-faint);
+  }
+
+  .page-footer a { color: inherit; text-decoration: none; }
+  .page-footer a:hover { color: #fff; }
+
+  /* ---------- 登录后周年庆弹窗 ---------- */
+  .anniversary-modal {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 18, 46, 0.72);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s var(--ease-out-quart), visibility 0.4s;
+  }
+
+  .anniversary-modal.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal-frame {
+    position: relative;
+    width: min(1040px, 92vw);
+    height: min(820px, 90vh);
+    border-radius: 14px;
+    background: #0d0d12;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    transform: scale(0.92) translateY(20px);
+    transition: transform 0.45s var(--ease-out-quart), opacity 0.4s;
+    opacity: 0;
+  }
+
+  .anniversary-modal.show .modal-frame {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+
+  .modal-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #0d0d12;
+    /* 让周年庆长报告可顺畅滚动浏览 */
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201, 160, 78, 0.5) transparent;
+  }
+
+  .modal-frame iframe::-webkit-scrollbar { width: 8px; }
+  .modal-frame iframe::-webkit-scrollbar-track { background: transparent; }
+  .modal-frame iframe::-webkit-scrollbar-thumb {
+    background: rgba(201, 160, 78, 0.4);
+    border-radius: 4px;
+  }
+  .modal-frame iframe::-webkit-scrollbar-thumb:hover {
+    background: rgba(201, 160, 78, 0.7);
+  }
+
+  .modal-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: rgba(245, 240, 232, 0.5);
+    font-size: 13px;
+    letter-spacing: 2px;
+    background: #0d0d12;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .modal-loading.hide { opacity: 0; }
+
+  .modal-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 0 18px;
+    background: linear-gradient(180deg, rgba(13,13,18,0.92) 0%, rgba(13,13,18,0.6) 70%, transparent 100%);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .modal-title {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(245, 240, 232, 0.7);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .modal-actions button {
+    appearance: none;
+    border: 0;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .modal-actions button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+
+  .anniversary-fab {
+    position: fixed;
+    z-index: 99;
+    right: 28px;
+    bottom: 28px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 0;
+    background: linear-gradient(135deg, #ff9f43 0%, #ee5a24 100%);
+    box-shadow: 0 8px 22px rgba(238, 90, 36, 0.45);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transform: scale(0);
+    opacity: 0;
+    transition: transform 0.4s var(--ease-out-quart), opacity 0.4s;
+  }
+
+  .anniversary-fab.show {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .anniversary-fab svg {
+    width: 28px;
+    height: 28px;
+    color: #fff;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+  }
+
+  .anniversary-fab::after {
+    content: "周年报告";
+    position: absolute;
+    right: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .anniversary-fab:hover::after { opacity: 1; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(26px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 1280px) {
+    .phoneImg { display: none; }
+    .login-container { justify-content: center; gap: 54px; }
+  }
+
+  @media (max-width: 980px) {
+    body { overflow: auto; }
+    .stage {
+      height: auto;
+      min-height: 100vh;
+      padding: 48px 20px 120px;
+    }
+    .login-container {
+      height: auto;
+      flex-direction: column;
+      gap: 40px;
+    }
+    .messageBox { width: min(493.22px, 92vw); height: auto; }
+    .messItem { width: 100%; }
+    .feature-list { gap: 15px; margin-top: 30px; }
+    .qr-row { margin-top: 30px; justify-content: center; flex-wrap: wrap; gap: 24px; }
+    .qr-item img { width: 92px; height: 92px; }
+    .login-form { width: min(380px, 92vw); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="page-bg"></div>
+
+  <main class="stage">
+   <div class="login-container">
+    <!-- 小程序展示 -->
+    <img class="phoneImg" src="./assets/小程序.png" alt="壹直购小程序" width="230" height="465">
+
+    <!-- 品牌与功能介绍 -->
+    <div class="messageBox">
+      <h1 class="brand-title">壹直购好伙伴</h1>
+      <p class="brand-sub">「 打造车商好伙伴 」</p>
+
+      <div class="feature-list">
+        <div class="messItem"><strong>集团管理：</strong>经营报表，掌握门店数据。</div>
+        <div class="messItem"><strong>权益管理：</strong>权益直达车主，多级审批为安全保驾护航。</div>
+        <div class="messItem"><strong>车主俱乐部：</strong>装修线上门店，独立定制。</div>
+        <div class="messItem"><strong>卡券管理：</strong>助力车行精准宣传，引导客户回店核销。</div>
+        <div class="messItem"><strong>权益金管理：</strong>支付宝权益金，构建车主电子钱包。</div>
+        <div class="messItem"><strong>事故车管理：</strong>移动终端快速采集事故车基本信息，易追溯、便监管。</div>
+        <div class="messItem"><strong>拓客管理：</strong>专为新车拓客营销等业务场景打造，提供全流程智能化解决方案。</div>
+        <div class="messItem"><strong>续保管理：</strong>解决传统续保业务中业财数据混淆、风险管控缺失等痛点。</div>
+      </div>
+
+      <div class="qr-row">
+        <div class="qr-item">
+          <img src="./assets/小程序公众.png" alt="壹直购公众号二维码">
+          <span>壹直购公众号</span>
+        </div>
+        <div class="qr-item">
+          <img src="./assets/小程序二维.png" alt="壹直购小程序二维码">
+          <span>壹直购小程序</span>
+        </div>
+        <div class="qr-item">
+          <img src="./assets/视频号.png" alt="壹直购视频号二维码">
+          <span>壹直购视频号</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 登录卡片 -->
+    <form class="login-form el-form el-form--label-left" novalidate>
+        <h2 class="login-title">壹直购好伙伴登录</h2>
+
+        <div class="login-tabs" role="tablist">
+          <button type="button" class="active" data-tab="phone" role="tab">手机登录</button>
+          <button type="button" data-tab="scan" role="tab">扫码登录</button>
+          <span class="tab-ink"></span>
+        </div>
+
+        <!-- 手机登录 -->
+        <div class="fields-wrap" id="panel-phone">
+          <div class="fields">
+            <label class="field">
+              <span class="icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18.5" x2="14" y2="18.5"/></svg>
+              </span>
+              <input type="tel" value="13800138000" placeholder="请输入手机号" maxlength="11" autocomplete="tel">
+            </label>
+
+            <label class="field">
+              <span class="icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>
+              </span>
+              <input type="text" placeholder="请输入验证码" maxlength="4" autocomplete="off">
+              <canvas class="captcha-img" id="captcha" width="172" height="68" title="点击刷新验证码"></canvas>
+              <span class="captcha-refresh">看不清？<button type="button" class="refresh-link" id="refreshCaptcha">换一张</button></span>
+            </label>
+
+            <label class="field">
+              <span class="icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              </span>
+              <input type="text" placeholder="请输入动态码" maxlength="6" autocomplete="one-time-code">
+              <span class="sms-link" id="smsBtn">获取动态码</span>
+            </label>
+          </div>
+
+          <button type="submit" class="submit-btn">登 录</button>
+        </div>
+
+        <!-- 扫码登录 -->
+        <div class="scan-panel" id="panel-scan">
+          <img src="./assets/小程序二维.png" alt="扫码登录二维码">
+          <p>打开 <strong>微信扫一扫</strong> ，扫码快速登录</p>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <div><a href="javascript:void(0)">增值电信业务经营许可证B2-20150153</a>　|　销售服务热线 400-8388-253</div>
+    <div>版权所有 © 广东壹直购科技有限公司 All Rights Reserved.　<a href="javascript:void(0)">粤ICP备15085348号-2</a></div>
+  </footer>
+
+  <!-- 登录后周年庆弹窗 -->
+  <div class="anniversary-modal" id="anniversaryModal">
+    <div class="modal-frame">
+      <div class="modal-loading" id="modalLoading">周年报告加载中…</div>
+      <div class="modal-header">
+        <span class="modal-title">壹直购好伙伴 · 周年庆元年</span>
+        <div class="modal-actions">
+          <button type="button" id="minimizeModal" title="最小化">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button type="button" id="closeModal" title="关闭">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <iframe src="./assets/anniversary-report.html" id="anniversaryFrame"></iframe>
+    </div>
+  </div>
+
+  <!-- 最小化后的礼物按钮 -->
+  <button class="anniversary-fab" id="anniversaryFab" title="打开周年庆报告">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 2.5 2.5v2.5"/><path d="M16.5 8v-2.5a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1-2.5 2.5h-2.5"/></svg>
+  </button>
+
+<script>
+  /* ---------- 选项卡切换 ---------- */
+  const tabs = document.querySelectorAll('.login-tabs button');
+  const ink = document.querySelector('.tab-ink');
+  const panelPhone = document.getElementById('panel-phone');
+  const panelScan = document.getElementById('panel-scan');
+
+  function moveInk(btn) {
+    ink.style.left = btn.offsetLeft + (btn.offsetWidth - ink.offsetWidth) / 2 + 'px';
+  }
+
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      moveInk(btn);
+      const isScan = btn.dataset.tab === 'scan';
+      panelScan.classList.toggle('show', isScan);
+      panelPhone.classList.toggle('hide', isScan);
+    });
+  });
+
+  window.addEventListener('load', () => moveInk(document.querySelector('.login-tabs button.active')));
+  window.addEventListener('resize', () => moveInk(document.querySelector('.login-tabs button.active')));
+
+  /* ---------- 图形验证码 ---------- */
+  const captcha = document.getElementById('captcha');
+  const ctx = captcha.getContext('2d');
+  const palette = ['#e2603f', '#3f8fe2', '#4a4a4a', '#7a5fd0'];
+
+  function drawCaptcha() {
+    const w = captcha.width, h = captcha.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#f2f6fc';
+    ctx.fillRect(0, 0, w, h);
+
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+
+    // 干扰曲线
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(120,140,170,0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.moveTo(Math.random() * w * 0.3, Math.random() * h);
+      ctx.bezierCurveTo(Math.random() * w, Math.random() * h, Math.random() * w, Math.random() * h, w * 0.7 + Math.random() * w * 0.3, Math.random() * h);
+      ctx.stroke();
+    }
+    // 干扰点
+    for (let i = 0; i < 24; i++) {
+      ctx.fillStyle = 'rgba(120,140,170,0.5)';
+      ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    }
+    // 字符
+    code.split('').forEach((ch, i) => {
+      ctx.save();
+      ctx.font = 'italic bold ' + (34 + Math.random() * 8) + 'px Georgia, serif';
+      ctx.fillStyle = palette[i % palette.length];
+      ctx.translate(18 + i * 38, h / 2 + (Math.random() * 10 - 5));
+      ctx.rotate((Math.random() * 24 - 12) * Math.PI / 180);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    });
+    captcha.dataset.code = code;
+  }
+
+  drawCaptcha();
+  captcha.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); drawCaptcha(); });
+  document.getElementById('refreshCaptcha').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); drawCaptcha(); });
+
+  /* ---------- 获取动态码倒计时 ---------- */
+  const smsBtn = document.getElementById('smsBtn');
+  smsBtn.addEventListener('click', () => {
+    if (smsBtn.classList.contains('disabled')) return;
+    let seconds = 60;
+    smsBtn.classList.add('disabled');
+    smsBtn.textContent = seconds + 's 后重发';
+    const timer = setInterval(() => {
+      seconds--;
+      if (seconds <= 0) {
+        clearInterval(timer);
+        smsBtn.classList.remove('disabled');
+        smsBtn.textContent = '获取动态码';
+      } else {
+        smsBtn.textContent = seconds + 's 后重发';
+      }
+    }, 1000);
+  });
+
+  /* ---------- 表单提交 ---------- */
+  const modal = document.getElementById('anniversaryModal');
+  const fab = document.getElementById('anniversaryFab');
+  const modalLoading = document.getElementById('modalLoading');
+  const anniversaryFrame = document.getElementById('anniversaryFrame');
+
+  // 周年庆报告加载完成后淡出 loading 占位
+  anniversaryFrame.addEventListener('load', () => {
+    setTimeout(() => modalLoading.classList.add('hide'), 200);
+  });
+
+  document.querySelector('.login-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const inputs = panelPhone.querySelectorAll('input');
+    const [phone, code, sms] = [...inputs].map(i => i.value.trim());
+    if (phone !== '13800138000') { shake(inputs[0]); return; }
+    if (!code) { shake(inputs[1]); return; }
+    if (sms !== '123456') { shake(inputs[2]); return; }
+    const btn = document.querySelector('.submit-btn');
+    btn.textContent = '登录中…';
+    btn.style.pointerEvents = 'none';
+    setTimeout(() => {
+      btn.textContent = '登 录';
+      btn.style.pointerEvents = '';
+      modal.classList.add('show');
+      fab.classList.remove('show');
+    }, 800);
+  });
+
+  document.getElementById('minimizeModal').addEventListener('click', () => {
+    modal.classList.remove('show');
+    fab.classList.add('show');
+  });
+
+  document.getElementById('closeModal').addEventListener('click', () => {
+    modal.classList.remove('show');
+    fab.classList.remove('show');
+  });
+
+  fab.addEventListener('click', () => {
+    fab.classList.remove('show');
+    modal.classList.add('show');
+  });
+
+  function shake(input) {
+    const field = input.closest('.field');
+    field.style.borderColor = '#f56c6c';
+    field.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(0)' }],
+      { duration: 320, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' }
+    );
+    input.focus();
+    setTimeout(() => { field.style.borderColor = ''; }, 1600);
+  }
+</script>
+</body>
+</html>
