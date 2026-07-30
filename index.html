@@ -169,6 +169,11 @@
   }
 
   /* ---------- 右侧：登录表单（380 × 465，与小程序窗口 230×465 高度对齐） ---------- */
+  .login-wrap {
+    position: relative;
+    flex: none;
+  }
+
   .login-form {
     width: 380px;
     height: 465px;
@@ -593,6 +598,7 @@
   <div class="page-bg"></div>
 
   <main class="stage">
+
    <div class="login-container">
     <!-- 小程序展示 -->
     <img class="phoneImg" src="./assets/小程序.png" alt="壹直购小程序" width="230" height="465">
@@ -630,7 +636,8 @@
     </div>
 
     <!-- 登录卡片 -->
-    <form class="login-form el-form el-form--label-left" novalidate>
+    <div class="login-wrap">
+      <form class="login-form el-form el-form--label-left" novalidate>
         <h2 class="login-title">壹直购好伙伴登录</h2>
 
         <div class="login-tabs" role="tablist">
@@ -676,6 +683,7 @@
           <p>打开 <strong>微信扫一扫</strong> ，扫码快速登录</p>
         </div>
       </form>
+    </div>
     </div>
   </main>
 
