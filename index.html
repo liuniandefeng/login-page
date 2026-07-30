@@ -32,7 +32,7 @@
   .page-bg {
     position: fixed;
     inset: 0;
-    background: url("./assets/背景图.png") center / cover no-repeat;
+    background: url("./assets/背景图.jpg") center / cover no-repeat;
   }
   .page-bg::after {
     content: "";
@@ -812,17 +812,27 @@
   const modalLoading = document.getElementById('modalLoading');
   const anniversaryFrame = document.getElementById('anniversaryFrame');
 
-  // iframe 按需加载：仅在打开弹窗时才加载报告内容
+  // 按需加载报告内容：使用 fetch + srcdoc 确保稳定展示
   let reportLoaded = false;
-  function showReport() {
+  let reportHtml = '';
+  async function showReport() {
     if (!reportLoaded) {
       modalLoading.classList.remove('hide');
-      anniversaryFrame.src = './assets/anniversary-report.html';
-      reportLoaded = true;
+      try {
+        const res = await fetch('./assets/anniversary-report.html');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        reportHtml = await res.text();
+        anniversaryFrame.srcdoc = reportHtml;
+        reportLoaded = true;
+      } catch (e) {
+        modalLoading.textContent = '报告加载失败，请刷新页面重试';
+        console.error('Report load error:', e);
+        return;
+      }
     } else {
-      // 已加载过，直接显示（无需重新加载）
-      modalLoading.classList.add('hide');
+      anniversaryFrame.srcdoc = reportHtml;
     }
+    modalLoading.classList.add('hide');
   }
   anniversaryFrame.addEventListener('load', () => {
     modalLoading.classList.add('hide');
