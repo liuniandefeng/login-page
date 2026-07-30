@@ -693,131 +693,6 @@
   </footer>
 
   <!-- 登录后周年庆弹窗 -->
-        <div class="phone-group">
-          <input type="tel" class="phone-input" placeholder="请输入手机号码" pattern="^1[3-9]\d{9}$" maxlength="11" required>
-          <div class="phone-hint">该手机号用于接收礼品使用</div>
-        </div>
-        <button type="submit" class="submit-btn">✦ 提交建议 ✦</button>
-      </form>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ CLOSING ═══ -->
-<section class="closing-section">
-  <div class="quote-mark">"</div>
-  <p class="quote-text">
-    感谢您将业务放心地交给我们去承载。<br>
-    焕新壹周年，是需求与代码交织成的信任，<br>
-    也是我们用一行行代码筑起的可靠基石。<br><br>
-    下一个365天，我们依然守在屏幕前，<br>
-    继续为您，为您的企业而服务。
-  </p>
-  <p class="quote-author">一周年快乐，致我们最珍视的同路人。</p>
-  <p class="quote-author" style="margin-top:.8rem;color:rgba(245,240,232,.3)">壹直购好伙伴开发团队 敬上</p>
-  <p class="quote-date">2026-08-01</p>
-</section>
-
-<!-- ═══ FOOTER ═══ -->
-<footer class="footer">
-  <div class="footer-logo">壹直购好伙伴</div>
-  <div class="footer-text">
-    壹路同行·共赴新程<br>
-    © 2021-2026 壹直购好伙伴系统·焕新周年庆特别呈现
-  </div>
-</footer>
-
-<script>
-// ── Particles ──
-const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');
-let W,H,particles=[];
-function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
-resize();addEventListener('resize',resize);
-
-class Particle{
-  constructor(){this.reset()}
-  reset(){
-    this.x=Math.random()*W;this.y=Math.random()*H;
-    this.size=Math.random()*1.5+.3;
-    this.speedY=-(Math.random()*.3+.05);
-    this.speedX=(Math.random()-.5)*.15;
-    this.opacity=Math.random()*.4+.1;
-    this.life=0;this.maxLife=Math.random()*400+200;
-  }
-  update(){
-    this.x+=this.speedX;this.y+=this.speedY;this.life++;
-    if(this.life>this.maxLife||this.y<-10)this.reset();
-    const p=this.life/this.maxLife;
-    this.currentOpacity=this.opacity*(p<.1?p*10:p>.8?(1-p)*5:1);
-  }
-  draw(){
-    ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
-    ctx.fillStyle=`rgba(201,160,78,${this.currentOpacity})`;ctx.fill();
-  }
-}
-for(let i=0;i<60;i++)particles.push(new Particle());
-(function anim(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{p.update();p.draw()});requestAnimationFrame(anim)})();
-
-// ── Scroll reveal ──
-const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.2,rootMargin:'0px 0px -50px 0px'});
-document.querySelectorAll('.tl-item,.story-block').forEach(el=>obs.observe(el));
-
-// ── Counter ──
-const cObs=new IntersectionObserver(es=>{
-  es.forEach(e=>{
-    if(!e.isIntersecting)return;
-    const el=e.target,target=+el.dataset.count;
-    let cur=0;const inc=target/40;
-    const t=setInterval(()=>{cur+=inc;if(cur>=target){cur=target;clearInterval(t)}el.textContent=Math.round(cur)},30);
-    cObs.unobserve(el);
-  });
-},{threshold:.5});
-document.querySelectorAll('.stat-num').forEach(el=>cObs.observe(el));
-
-// ── Feedback ring ──
-const rObs=new IntersectionObserver(es=>{
-  es.forEach(e=>{
-    if(!e.isIntersecting)return;
-    const fg=e.target.querySelector('.fg');
-    if(fg)fg.style.strokeDashoffset=fg.dataset.target;
-    rObs.unobserve(e.target);
-  });
-},{threshold:.5});
-document.querySelectorAll('.feedback-ring').forEach(el=>rObs.observe(el));
-
-// ── Parallax ──
-const hy=document.querySelector('.hero-year');
-addEventListener('scroll',()=>{
-  const y=scrollY;
-  if(y<innerHeight){
-    hy.style.transform=`scale(${1-y*.0003}) translateY(${y*.15}px)`;
-    hy.style.opacity=1-y/(innerHeight*.8);
-  }
-},{passive:true});
-
-// ── Feedback form ──
-function submitFeedback(){
-  const form=document.querySelector('.feedback-form');
-  const textarea=form.querySelector('.feedback-textarea');
-  const phone=form.querySelector('.phone-input');
-  const btn=form.querySelector('.submit-btn');
-  if(!textarea.value.trim()||!phone.value.trim())return;
-  btn.textContent='提交中…';btn.disabled=true;btn.style.opacity=.7;
-  setTimeout(()=>{
-    form.innerHTML='<div style="padding:2rem;text-align:center">'+
-      '<div style="font-size:2rem;margin-bottom:1rem">🎉</div>'+
-      '<p style="color:var(--gold);font-size:1rem;margin-bottom:.5rem">感谢您的宝贵建议！</p>'+
-      '<p style="color:rgba(245,240,232,.5);font-size:.85rem">我们已收到您的需求，礼品将在活动结束后7个工作日内发放。</p>'+
-      '</div>';
-  },1200);
-}
-</script>
-
-</body>
-</html>
-</textarea>
-
-  <!-- 登录后周年庆弹窗 -->
   <div class="anniversary-modal" id="anniversaryModal">
     <div class="modal-frame">
       <div class="modal-loading" id="modalLoading">周年报告加载中…</div>
@@ -951,7 +826,7 @@ function submitFeedback(){
     const inputs = panelPhone.querySelectorAll('input');
     const [phone, code, sms] = [...inputs].map(i => i.value.trim());
     if (phone !== '13800138000') { shake(inputs[0]); return; }
-    if (!code) { shake(inputs[1]); return; }
+    if (!code || code !== captcha.dataset.code) { shake(inputs[1]); drawCaptcha(); return; }
     if (sms !== '123456') { shake(inputs[2]); return; }
     const btn = document.querySelector('.submit-btn');
     btn.textContent = '登录中…';
