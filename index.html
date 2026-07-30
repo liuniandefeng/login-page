@@ -707,7 +707,7 @@
           </button>
         </div>
       </div>
-      <iframe id="anniversaryFrame" src="./assets/anniversary-report.html"></iframe>
+      <iframe id="anniversaryFrame"></iframe>
     </div>
   </div>
 
@@ -812,10 +812,17 @@
   const modalLoading = document.getElementById('modalLoading');
   const anniversaryFrame = document.getElementById('anniversaryFrame');
 
-  // iframe src 直接加载报告文件
+  // iframe 按需加载：仅在打开弹窗时才加载报告内容
+  let reportLoaded = false;
   function showReport() {
-    // 确保 iframe 正在加载（刷新 src 以防之前加载失败）
-    anniversaryFrame.src = './assets/anniversary-report.html';
+    if (!reportLoaded) {
+      modalLoading.classList.remove('hide');
+      anniversaryFrame.src = './assets/anniversary-report.html';
+      reportLoaded = true;
+    } else {
+      // 已加载过，直接显示（无需重新加载）
+      modalLoading.classList.add('hide');
+    }
   }
   anniversaryFrame.addEventListener('load', () => {
     modalLoading.classList.add('hide');
