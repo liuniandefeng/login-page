@@ -369,12 +369,60 @@ section{position:relative;z-index:2}
 .event-rules li strong{color:var(--warm-white);font-weight:500}
 
 .event-input-area{
-  margin-top:2rem;padding:1.5rem;
+  margin-top:2.5rem;padding:2rem 2rem 1.5rem;
   border:1px dashed rgba(201,160,78,.25);border-radius:4px;
   background:rgba(201,160,78,.03);
 }
-.event-input-area p{
-  font-size:.8rem;color:rgba(245,240,232,.4);font-style:italic;
+.event-input-area>p{
+  font-size:.85rem;color:rgba(245,240,232,.5);font-style:italic;
+  margin-bottom:1.5rem;
+}
+.feedback-form{display:flex;flex-direction:column;gap:1.2rem;max-width:480px;margin:0 auto}
+.feedback-textarea{
+  width:100%;min-height:120px;padding:1rem 1.2rem;
+  background:rgba(26,26,46,.8);border:1px solid rgba(201,160,78,.2);
+  border-radius:4px;color:var(--warm-white);font-size:.9rem;
+  font-family:'Noto Sans SC',sans-serif;line-height:1.7;
+  resize:vertical;transition:border-color .3s;
+}
+.feedback-textarea::placeholder{color:rgba(245,240,232,.3)}
+.feedback-textarea:focus{outline:none;border-color:var(--gold)}
+.phone-group{text-align:left}
+.phone-input{
+  width:100%;padding:.85rem 1.2rem;
+  background:rgba(26,26,46,.8);border:1px solid rgba(201,160,78,.2);
+  border-radius:4px;color:var(--warm-white);font-size:.9rem;
+  font-family:'Noto Sans SC',sans-serif;transition:border-color .3s;
+}
+.phone-input::placeholder{color:rgba(245,240,232,.3)}
+.phone-input:focus{outline:none;border-color:var(--gold)}
+.phone-hint{
+  font-size:.75rem;color:rgba(245,240,232,.35);
+  margin-top:.5rem;padding-left:.2rem;
+}
+.phone-hint::before{content:'📱 ';}
+.submit-btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  gap:.5rem;padding:.9rem 2.5rem;
+  background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-light));
+  background-size:200% 200%;
+  color:var(--deep);font-size:.95rem;font-weight:600;
+  font-family:'Noto Sans SC',sans-serif;letter-spacing:.1em;
+  border:none;border-radius:4px;cursor:pointer;
+  transition:all .4s;overflow:hidden;
+  animation:btnShimmer 3s ease-in-out infinite;
+}
+.submit-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+  transform:translateX(-100%);transition:transform .6s;
+}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(201,160,78,.3)}
+.submit-btn:hover::before{transform:translateX(100%)}
+.submit-btn:active{transform:translateY(0)}
+@keyframes btnShimmer{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
 }
 
 /* ── Closing quote ── */
@@ -431,7 +479,7 @@ section{position:relative;z-index:2}
   .event-rules{padding-left:0}
 }
 .top-logo{
-  position:fixed;top:16px;right:16px;z-index:100;
+  position:absolute;top:20px;right:1.25rem;left:auto;z-index:100;
   height:34px;
   width:auto;
   border-radius:0;
@@ -528,6 +576,7 @@ section{position:relative;z-index:2}
         <div class="module-tag"><strong>业务查询</strong></div>
         <div class="module-tag"><strong>授信单管理</strong></div>
         <div class="module-tag"><strong>壹直购5.0</strong></div>
+        <div class="module-tag"><strong>卡券营销</strong></div>
       </div>
     </div>
   </div>
@@ -598,6 +647,14 @@ section{position:relative;z-index:2}
     </ol>
     <div class="event-input-area">
       <p>📝 你的下一个想法，很可能就是我们下一行代码的开始。</p>
+      <form class="feedback-form" onsubmit="event.preventDefault();submitFeedback()">
+        <textarea class="feedback-textarea" placeholder="写下您对好伙伴的任意功能建议或需求" required></textarea>
+        <div class="phone-group">
+          <input type="tel" class="phone-input" placeholder="请输入手机号码" pattern="^1[3-9]\d{9}$" maxlength="11" required>
+          <div class="phone-hint">该手机号用于接收礼品使用</div>
+        </div>
+        <button type="submit" class="submit-btn">✦ 提交建议 ✦</button>
+      </form>
     </div>
   </div>
 </section>
@@ -693,6 +750,23 @@ addEventListener('scroll',()=>{
     hy.style.opacity=1-y/(innerHeight*.8);
   }
 },{passive:true});
+
+// ── Feedback form ──
+function submitFeedback(){
+  const form=document.querySelector('.feedback-form');
+  const textarea=form.querySelector('.feedback-textarea');
+  const phone=form.querySelector('.phone-input');
+  const btn=form.querySelector('.submit-btn');
+  if(!textarea.value.trim()||!phone.value.trim())return;
+  btn.textContent='提交中…';btn.disabled=true;btn.style.opacity=.7;
+  setTimeout(()=>{
+    form.innerHTML='<div style="padding:2rem;text-align:center">'+
+      '<div style="font-size:2rem;margin-bottom:1rem">🎉</div>'+
+      '<p style="color:var(--gold);font-size:1rem;margin-bottom:.5rem">感谢您的宝贵建议！</p>'+
+      '<p style="color:rgba(245,240,232,.5);font-size:.85rem">我们已收到您的需求，礼品将在活动结束后7个工作日内发放。</p>'+
+      '</div>';
+  },1200);
+}
 </script>
 
 </body>
