@@ -849,11 +849,7 @@
     btn.textContent = '登录中…';
     btn.style.pointerEvents = 'none';
     setTimeout(() => {
-      btn.textContent = '登 录';
-      btn.style.pointerEvents = '';
-      showReport();
-      modal.classList.add('show');
-      fab.classList.remove('show');
+      window.location.href = './yizhigou.html';
     }, 800);
   });
 
