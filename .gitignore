@@ -4,3 +4,6 @@ __pycache__/
 node_modules/
 *.tmp
 _build/
+
+# 原始背景图备份
+assets/背景图_backup.png
